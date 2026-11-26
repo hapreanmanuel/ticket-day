@@ -1,0 +1,11 @@
+target/
+out/
+.idea/
+*.iml
+
+# Reference solutions, used to verify the tests
+.reference/
+
+# Working notes: local only
+TASKS.md
+CLAUDE.md
