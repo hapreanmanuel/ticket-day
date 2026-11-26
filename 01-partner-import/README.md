@@ -139,3 +139,30 @@ A bulk job that is slow, or slower than its row count suggests:
 Related scenarios: 03 (the order in which rows enter the clustered index), 06 (the unique key as
 idempotency), 12 (chunking a giant update), 15 (Hibernate batching and `IDENTITY` ids), 17
 (replica lag).
+
+## Findings
+
+`./mvnw test -pl 01-partner-import -am` prints each step's measurements.
+
+| Step | INSERT statements | Transactions | Redo log flushes | Time    |
+|---|-------------------|--------------|------------------|---------|
+| 1, one by one (2,000 tickets) | 2000              | 2000         | 2240             | 1309 ms |
+| 2, one transaction | 2000              | 1            | 1033             | 1049 ms |
+| 3, JDBC batches of 500 | 2000              | 1            | 914              | 892 ms  |
+| 4, rewritten batches of 500 | 4                 | 1            | 64               | 225 ms  |
+| 5, re-import after a failure | 4                 | 2            | 41               | 207 ms  |
+| 6, one by one (10,000 tickets) | 10000             | 10000        | 10892            | 5937 ms |
+| 6, chunks of 1,000 | 10                | 10           | 343              | 490 ms  |
+
+### What surprised me
+
+<!-- Fill in: for example the flushes in step 2, step 3 changing nothing on the server,
+     INSERT IGNORE storing the broken ticket, the transaction count in step 5. -->
+
+### Takeaway
+
+<!-- Fill in: the answer you'd give an interviewer, in a few sentences. -->
+
+<!-- The data lives in memory (tmpfs) here, so commits cost almost nothing; say what would
+     change on a real disk. -->
+
