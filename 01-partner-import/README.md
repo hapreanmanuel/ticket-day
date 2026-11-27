@@ -161,7 +161,7 @@ idempotency), 12 (chunking a giant update), 15 (Hibernate batching and `IDENTITY
 
 ### Takeaway
 
-<!-- Fill in: the answer you'd give an interviewer, in a few sentences. -->
+<!-- Fill in: what you'd tell a teammate who hits this, in a few sentences. -->
 
 <!-- The data lives in memory (tmpfs) here, so commits cost almost nothing; say what would
      change on a real disk. -->

@@ -154,7 +154,7 @@ reports success for data that was never written ("fsyncgate"). PostgreSQL change
 `fsync` failure and recover from its WAL instead of retrying. The lesson for any engine: the
 durability promise is only as good as the layer beneath it.
 
-## In the interview
+## Key points
 
 - Bulk writes are limited by commits and round trips, not by rows: fewer, larger transactions,
   multi-row statements, and the driver flag.
