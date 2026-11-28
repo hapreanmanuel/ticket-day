@@ -136,6 +136,6 @@ A bulk job that is slow, or slower than its row count suggests:
 - **Transaction size:** a single huge transaction holds its locks and undo for its whole length,
   and a replica applies it as one block.
 
-Related scenarios: 03 (the order in which rows enter the clustered index), 06 (the unique key as
-idempotency), 12 (chunking a giant update), 15 (Hibernate batching and `IDENTITY` ids), 17
-(replica lag).
+Related scenarios: ordered-vs-random-keys (the order in which rows enter the clustered index),
+outbox-and-idempotent-consumers (the unique key as idempotency), chunked-updates (chunking a giant
+update), jpa-n-plus-1-and-batching (Hibernate batching and `IDENTITY` ids), replica-lag.

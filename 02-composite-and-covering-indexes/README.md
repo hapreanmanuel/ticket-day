@@ -9,8 +9,8 @@
   in `performance_schema`
 - **Tools:** MySQL (Testcontainers), Spring Boot, `JdbcClient`, JUnit 5, `performance_schema`,
   server status counters
-- **Not covered:** paging past the first page (scenario 04), indexes the optimizer ignores
-  (scenario 05), full-text search
+- **Not covered:** paging past the first page (scenario keyset-pagination), indexes the optimizer ignores
+  (scenario optimizer-ignores-the-index), full-text search
 
 ## The problem
 
@@ -69,7 +69,7 @@ Each measured test runs one statement and reads what the server did for it:
   rows it produced. The tests print the analyzed plan and check the tree.
 
 The counters and the statement history are server-wide, so the tests run one at a time on a
-container of their own, as in scenario 01.
+container of their own, as in scenario commits-and-batch-inserts.
 
 ## Steps
 
@@ -186,6 +186,6 @@ A screen or endpoint that is slow for some users and fast for others:
 - **The index's columns:** equality columns first, then the column the query sorts or ranges on,
   then the columns it only reads. The primary key is already at the end.
 
-Related scenarios: 03 (the primary key's order, and its size in every secondary index), 04 (paging
-past the first page), 05 (indexes the optimizer ignores), 08 (an `UPDATE` locks every row its
-index makes it read).
+Related scenarios: ordered-vs-random-keys (the primary key's order, and its size in every secondary
+index), keyset-pagination (paging past the first page), optimizer-ignores-the-index,
+locks-on-scanned-rows (an `UPDATE` locks every row its index makes it read).

@@ -115,7 +115,7 @@ and SQL Server tables without a clustered index keep rows in a heap, with indexe
 physical location.
 
 - InnoDB: primary key lookups and range scans are cheap. A secondary index lookup costs a second
-  B-tree descent. The primary key's order decides where every insert lands (scenario 03).
+  B-tree descent. The primary key's order decides where every insert lands (scenario ordered-vs-random-keys).
 - Heap: inserts go wherever there's room, and every index points straight at the row. Moving a
   row means updating every index that points at it.
 
@@ -124,7 +124,7 @@ rows.
 
 - InnoDB and Oracle update the row **in place** and copy the old version to an **undo log**. A
   reader that needs the old version rebuilds it from undo. Long transactions keep undo alive, and
-  everyone pays for the longer version chains (scenario 10). Oracle's "snapshot too old"
+  everyone pays for the longer version chains (scenario long-transactions-and-undo). Oracle's "snapshot too old"
   (ORA-01555) is the same mechanism hitting its limit.
 - PostgreSQL writes a **new copy** of the row on every update and leaves the old one in the table
   until `VACUUM` removes it. There's no undo to rebuild from, but the table bloats, and unless the

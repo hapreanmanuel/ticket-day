@@ -29,6 +29,8 @@ steps with given tests.
 2. [Composite and covering indexes](02-composite-and-covering-indexes/README.md): "My tickets"
    takes seconds to open for the players who play the most.
 
+Planned scenarios, in build order: [ROADMAP.md](ROADMAP.md).
+
 ## Background
 
 - [MySQL stories](docs/mysql-stories.md): companies, incidents and controversies, with sources

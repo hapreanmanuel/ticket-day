@@ -41,15 +41,15 @@ tens of thousands of small write transactions per second.
 
 - Keep the working set small: archive cold data, select only needed columns, use covering
   indexes.
-- Remove write contention: batch writes (scenario 01), split hot rows into several counters
-  (scenario 09).
+- Remove write contention: batch writes (scenario commits-and-batch-inserts), split hot rows into several counters
+  (scenario hot-rows).
 - Keep operations fast: online schema change tools (gh-ost, `pt-online-schema-change`), physical
   backups instead of dumps, partitioning (step 3).
 
 ## 2. Read replicas
 
 Most applications are 80–95% reads, so replicas take most of the load off the primary. Lag is
-usually under a second, and can jump to minutes behind one large transaction (scenario 12).
+usually under a second, and can jump to minutes behind one large transaction (scenario chunked-updates).
 Writes don't get cheaper: every replica replays every write.
 
 **The costs:** stale reads, and read-your-writes: a user who just changed something must see the
@@ -58,7 +58,7 @@ change.
 **Working around it:**
 
 - Route reads that must be fresh to the primary: the user's own data, for a few seconds after
-  they write (scenario 17).
+  they write (scenario replica-lag).
 - Wait for the replica to catch up: with GTIDs (global transaction ids), the application reads
   the id of its last write and the replica waits for it (`WAIT_FOR_EXECUTED_GTID_SET`). Proxies
   such as ProxySQL can do this per query.
@@ -70,7 +70,7 @@ change.
 One server, but a big table split into pieces, usually by date. Queries on recent data touch only
 recent partitions, and removing a month of old data is dropping a partition in seconds instead of
 a `DELETE` running for hours. Worth it from hundreds of millions of rows, or hundreds of GB, in
-one table (scenario 18).
+one table (scenario partitioning).
 
 **The costs:** the partition key must be part of every unique key, the primary key included; a
 query that doesn't filter by the partition key reads every partition.
@@ -88,7 +88,7 @@ ticket" in one transaction becomes two writes in two databases.
 
 **Working around it:**
 
-- Transactions: the outbox pattern with idempotent consumers (scenario 13), and sagas: a sequence
+- Transactions: the outbox pattern with idempotent consumers (scenario outbox-and-idempotent-consumers), and sagas: a sequence
   of local transactions, each with a compensating step if a later one fails (refund the wallet if
   the ticket can't be created).
 - Joins: compose in the application through APIs, or keep a read model: a copy of the data
