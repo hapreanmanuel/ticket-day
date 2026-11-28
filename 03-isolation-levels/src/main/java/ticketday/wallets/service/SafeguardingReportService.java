@@ -2,12 +2,12 @@ package ticketday.wallets.service;
 
 import org.springframework.stereotype.Service;
 import ticketday.wallets.model.SafeguardingReport;
+import ticketday.wallets.model.TotalHeld;
 import ticketday.wallets.repository.WalletRepository;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
@@ -38,14 +38,16 @@ public class SafeguardingReportService {
      */
     public SafeguardingReport run() {
         try (Connection connection = dataSource.getConnection()) {
-            connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
+            // REPEATABLE READ: only committed data, and one snapshot for all the report's reads, so the total
+            // and the wallets listed agree
+            connection.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
             connection.setAutoCommit(false);
             try {
-                final LocalDateTime asOf = walletRepository.now(connection);
-                final long totalHeld = walletRepository.totalHeld(connection);
+                // the time stamp comes with the total, from the statement that takes the snapshot
+                final TotalHeld totalHeld = walletRepository.totalHeld(connection);
                 final Map<Long, Long> balances = walletRepository.balances(connection);
                 connection.commit();
-                return new SafeguardingReport(asOf, totalHeld, balances);
+                return new SafeguardingReport(totalHeld.asOf(), totalHeld.cents(), balances);
             } catch (SQLException | RuntimeException e) {
                 connection.rollback();
                 throw e;

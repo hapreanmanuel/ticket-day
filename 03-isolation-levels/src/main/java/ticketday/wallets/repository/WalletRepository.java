@@ -1,6 +1,7 @@
 package ticketday.wallets.repository;
 
 import org.springframework.stereotype.Repository;
+import ticketday.wallets.model.TotalHeld;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -23,12 +24,16 @@ public class WalletRepository {
         }
     }
 
-    public long totalHeld(Connection connection) throws SQLException {
+    /**
+     * The total held, with the time read in the same statement: the first statement of a REPEATABLE READ
+     * transaction that reads a table takes the snapshot, so the time and the snapshot are the same moment.
+     */
+    public TotalHeld totalHeld(Connection connection) throws SQLException {
         try (PreparedStatement select = connection.prepareStatement(
-                "SELECT COALESCE(SUM(balance_cents), 0) FROM wallet");
+                "SELECT COALESCE(SUM(balance_cents), 0), NOW(3) FROM wallet");
              ResultSet row = select.executeQuery()) {
             row.next();
-            return row.getLong(1);
+            return new TotalHeld(row.getLong(1), row.getObject(2, LocalDateTime.class));
         }
     }
 
@@ -44,24 +49,18 @@ public class WalletRepository {
         }
     }
 
-    /** Step 4: the player's balance. */
-    public long balance(Connection connection, long playerId) throws SQLException {
-        try (PreparedStatement select = connection.prepareStatement(
-                "SELECT balance_cents FROM wallet WHERE player_id = ?")) {
-            select.setLong(1, playerId);
-            try (ResultSet row = select.executeQuery()) {
-                row.next();
-                return row.getLong(1);
-            }
-        }
-    }
-
-    public void setBalance(Connection connection, long playerId, long balanceCents) throws SQLException {
+    /**
+     * Step 4: takes the amount out of the wallet if the balance covers it, in one statement: the UPDATE
+     * checks the current row, so no other withdrawal can slip in between check and write. Returns the
+     * number of rows changed, 0 when the balance didn't cover it.
+     */
+    public int withdraw(Connection connection, long playerId, long amountCents) throws SQLException {
         try (PreparedStatement update = connection.prepareStatement(
-                "UPDATE wallet SET balance_cents = ? WHERE player_id = ?")) {
-            update.setLong(1, balanceCents);
+                "UPDATE wallet SET balance_cents = balance_cents - ? WHERE player_id = ? AND balance_cents >= ?")) {
+            update.setLong(1, amountCents);
             update.setLong(2, playerId);
-            update.executeUpdate();
+            update.setLong(3, amountCents);
+            return update.executeUpdate();
         }
     }
 }

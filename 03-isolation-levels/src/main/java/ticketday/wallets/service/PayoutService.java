@@ -30,14 +30,9 @@ public class PayoutService {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
             try {
-                final long balance = walletRepository.balance(connection, playerId);
-                if (balance < amountCents) {
-                    connection.rollback();
-                    return false;
-                }
-                walletRepository.setBalance(connection, playerId, balance - amountCents);
+                final int modified = walletRepository.withdraw(connection, playerId, amountCents);
                 connection.commit();
-                return true;
+                return modified > 0;
             } catch (SQLException | RuntimeException e) {
                 connection.rollback();
                 throw e;

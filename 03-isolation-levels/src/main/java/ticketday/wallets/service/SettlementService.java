@@ -33,8 +33,15 @@ public class SettlementService {
      */
     public long settle(long drawId, String winningNumbers, long poolCents) {
         try (Connection connection = dataSource.getConnection()) {
+            // SERIALIZABLE turns the count into a locking read (FOR SHARE), which also locks the gaps around the
+            // draw's tickets: no ticket can be added to the range until the settlement commits. A locking read
+            // at REPEATABLE READ does the same for this one statement; SERIALIZABLE does it for every plain read
+            // in the transaction.
+            connection.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
             connection.setAutoCommit(false);
             try {
+                // read, then act: the count decides the share, and the UPDATE pays every row it finds now, so
+                // both must see the same set of tickets
                 final long winners = ticketRepository.countWinning(connection, drawId, winningNumbers);
                 if (winners > 0) {
                     ticketRepository.awardPrize(connection, drawId, winningNumbers, poolCents / winners);
