@@ -10,7 +10,7 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>my-tickets</artifactId>
+    <artifactId>composite-and-covering-indexes</artifactId>
 
     <dependencies>
         <dependency>

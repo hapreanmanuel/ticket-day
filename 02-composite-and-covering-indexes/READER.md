@@ -75,7 +75,7 @@ scenario:
   `(player_id, sold_at)` and `(player_id, sold_at, ticket_id)` take 32.6 MB.
 - **A wide primary key widens everything.** Every secondary index carries a copy of it. A 16-byte
   UUID (or a 36-character one stored as text) instead of an 8-byte `BIGINT` makes every secondary
-  index bigger, and scenario 03 adds what a random key does to inserts.
+  index bigger, and scenario ordered-vs-random-keys adds what a random key does to inserts.
   ([MySQL: clustered and secondary indexes](https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html))
 
 ## Covering indexes in each engine

@@ -108,7 +108,7 @@ reads from replicas. Two pieces of their work are well known:
   workloads.
 
 **Lesson:** read replicas are cheap capacity and expensive correctness. Every read on a replica
-needs an answer to "what if it's a second behind?" (scenario 17).
+needs an answer to "what if it's a second behind?" (scenario replica-lag).
 
 Sources: [20 years of operating and scaling MySQL at Booking.com](https://downloads.mysql.com/events/mysql-global-forum/20_Years_of_Operating_and_Scaling_MySQL_at_Booking.com.pdf),
 [MySQL slave scaling](https://medium.com/booking-com-infrastructure/mysql-slave-scaling-and-more-a09d88713a20),
