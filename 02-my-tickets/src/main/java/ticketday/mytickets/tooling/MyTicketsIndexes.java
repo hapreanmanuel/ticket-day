@@ -30,11 +30,11 @@ public final class MyTicketsIndexes {
     }
 
     /**
-     * Step 4: one index that serves the page and also answers the totals on its own.
+     * Step 4: one index that serves the ticket list and also answers the totals on its own.
      *
      * @see <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html">Clustered and secondary indexes</a>
      */
-    public static String pageAndTotals() {
+    public static String listAndTotals() {
         throw new UnsupportedOperationException("Step 4");
     }
 }

@@ -19,18 +19,19 @@ class Step4CoveringIndexTest extends MyTicketsTest {
                 .param("playerId", HEAVY_PLAYER)
                 .query(PlayerTotals.class).single();
 
-        // When - the page header's totals are loaded, for them and for a player with no tickets yet
+        // When - the screen header's totals are loaded, for them and for a player with no tickets yet
         final PlayerTotals heavy = myTickets.totals(HEAVY_PLAYER);
         final PlayerTotals none = myTickets.totals(50_001);
 
         // Then - the same numbers; zero, not null, for no tickets
         assertEquals(expected, heavy);
         assertEquals(HEAVY_PLAYER_TICKETS, heavy.tickets());
-        assertEquals(new PlayerTotals(0, 0), none);
+        assertEquals(new PlayerTotals(0, 0), none,
+                "a player with no tickets has zero tickets and a zero stake. Hint: in SQL, a sum over no rows isn't 0");
     }
 
     @Test
-    void withThePageIndexTheTotalsGoBackToTheTableForEveryTicket() {
+    void withTheTicketListIndexTheTotalsGoBackToTheTableForEveryTicket() {
         // Given - step 3's index, which holds player_id and sold_at, but not stake_cents
         useIndexes(MyTicketsIndexes.latestFirst());
 
@@ -46,30 +47,41 @@ class Step4CoveringIndexTest extends MyTicketsTest {
 
     @Test
     void withACoveringIndexTheTotalsReadOnlyTheIndex() {
-        // Given - the index for the page and the totals, alone
-        useIndexes(MyTicketsIndexes.pageAndTotals());
+        // Given - the index for the ticket list and the totals, alone
+        useIndexes(MyTicketsIndexes.listAndTotals());
 
         // When - the heavy player's totals are loaded
-        final Measurement measured = measure("step 4, the heavy player's totals, " + MyTicketsIndexes.pageAndTotals(),
+        final Measurement measured = measure("step 4, the heavy player's totals, " + MyTicketsIndexes.listAndTotals(),
                 () -> myTickets.totals(HEAVY_PLAYER));
 
         // Then - the same 20,000 entries, read from the index alone: a few hundred pages
         assertEquals(HEAVY_PLAYER_TICKETS, measured.rowsExamined());
-        assertTrue(measured.plan().contains("Covering index lookup"), measured.plan());
-        assertTrue(measured.pageReads() <= 5_000, "page reads: " + measured.pageReads());
+        assertTrue(measured.plan().contains("Covering index lookup"), """
+                The plan says "Index lookup", not "Covering index lookup": for each of the player's tickets, the \
+                server still goes back to the clustered index for something the index doesn't hold. Hint: compare \
+                the columns totals() reads with the columns in your index.
+                """ + measured.plan());
+        assertTrue(measured.pageReads() <= 5_000, measured.pageReads() + """
+                 page reads for one player's totals, a few for every ticket they own. Hint: the plan printed \
+                above shows where they go.""");
     }
 
     @Test
-    void theCoveringIndexStillServesThePageWithoutSorting() {
-        // Given - the index for the page and the totals, alone
-        useIndexes(MyTicketsIndexes.pageAndTotals());
+    void theCoveringIndexStillServesTheTicketListWithoutSorting() {
+        // Given - the index for the ticket list and the totals, alone
+        useIndexes(MyTicketsIndexes.listAndTotals());
 
-        // When - the heavy player's page is loaded
-        final Measurement measured = measure("step 4, the heavy player's page, " + MyTicketsIndexes.pageAndTotals(),
-                () -> myTickets.latest(HEAVY_PLAYER, PAGE_SIZE));
+        // When - the heavy player's ticket list is loaded
+        final Measurement measured = measure("step 4, the heavy player's ticket list, " + MyTicketsIndexes.listAndTotals(),
+                () -> myTickets.latest(HEAVY_PLAYER, LIST_SIZE));
 
         // Then - as in step 3: 20 rows read, none sorted
-        assertEquals(PAGE_SIZE, measured.rowsExamined());
-        assertEquals(0, measured.rowsSorted());
+        assertEquals(0, measured.rowsSorted(), measured.rowsSorted() + """
+                 rows sorted: this index replaces step 3's, and the ticket list no longer comes out of it in order. \
+                Hint: the server skips the sort only when the columns right after the equality column are the \
+                ORDER BY's columns, in its order and directions. It reasons from the index definition, never from \
+                how the data happens to correlate. Compare the Sort line in the plan with your index, column by \
+                column, and remember which column InnoDB adds to every secondary index, and where.""");
+        assertEquals(LIST_SIZE, measured.rowsExamined());
     }
 }

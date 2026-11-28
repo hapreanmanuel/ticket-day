@@ -31,7 +31,7 @@ class Step2FindItInTheDigestsTest extends MyTicketsTest {
     }
 
     @Test
-    void theHeavyPlayersPageTopsTheDigestsThoughAnotherStatementRunsMoreOften() {
+    void theHeavyPlayersTicketListTopsTheDigestsThoughAnotherStatementRunsMoreOften() {
         // Given - the digest table emptied
         emptyTheDigests();
 
@@ -39,10 +39,10 @@ class Step2FindItInTheDigestsTest extends MyTicketsTest {
         serveTraffic();
         final List<DigestSummary> top = statementDigests.top(5);
 
-        // Then - the page's statement comes first: one shape for all 105 pages, whichever the player
+        // Then - the ticket list's statement comes first: one shape for all 105 lists, whichever the player
         printDigests("step 2, the costliest statements", top);
         final DigestSummary first = top.getFirst();
-        assertTrue(first.digestText().contains(PAGE_DIGEST_MARK), first.digestText());
+        assertTrue(first.digestText().contains(LIST_DIGEST_MARK), first.digestText());
         assertEquals(105, first.executions());
         assertTrue(first.rowsExamined() >= 5 * HEAVY_PLAYER_TICKETS, "rows examined: " + first.rowsExamined());
         // and the detail view, run more often, is in the list too, below it
@@ -68,11 +68,11 @@ class Step2FindItInTheDigestsTest extends MyTicketsTest {
 
         // Then - the export costs the most time, but it sends every row it reads: an index can't make it read less.
         // The cheap statement wastes more per row but costs almost nothing, and the update sends no rows by nature.
-        // The page reads about fifty rows for each one it shows, and costs the most of the wasteful ones: that's the one
-        assertFalse(top.getFirst().digestText().contains(PAGE_DIGEST_MARK), "expected the export on top: " + top);
+        // The ticket list reads about fifty rows for each one it shows, and costs the most of the wasteful ones: that's the one
+        assertFalse(top.getFirst().digestText().contains(LIST_DIGEST_MARK), "expected the export on top: " + top);
         assertTrue(top.stream().anyMatch(digest -> digest.digestText().startsWith("SELECT MAX")), top.toString());
         assertTrue(top.stream().anyMatch(digest -> digest.digestText().startsWith("UPDATE")), top.toString());
-        assertTrue(chosen.digestText().contains(PAGE_DIGEST_MARK), "chosen: " + chosen.digestText());
+        assertTrue(chosen.digestText().contains(LIST_DIGEST_MARK), "chosen: " + chosen.digestText());
         System.out.printf("step 2, worth fixing first%n  %s%n%n", chosen.digestText());
     }
 }
