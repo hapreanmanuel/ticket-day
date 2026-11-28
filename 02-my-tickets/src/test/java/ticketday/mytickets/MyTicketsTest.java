@@ -32,11 +32,11 @@ abstract class MyTicketsTest {
      */
     static final long TYPICAL_PLAYER = 7;
     static final long TYPICAL_PLAYER_TICKETS = 20;
-    static final int PAGE_SIZE = 20;
+    static final int LIST_SIZE = 20;
     /**
-     * How the page's statement appears in the digests, whichever player it ran for.
+     * How the ticket list's statement appears in the digests, whichever player it ran for.
      */
-    static final String PAGE_DIGEST_MARK = "`player_id` = ? ORDER BY `sold_at`";
+    static final String LIST_DIGEST_MARK = "`player_id` = ? ORDER BY `sold_at`";
 
     /**
      * The indexes the migrations create; useIndexes drops every other one.
@@ -142,7 +142,7 @@ abstract class MyTicketsTest {
 
     /**
      * The app's traffic in one burst, as the digests will see it: 300 ticket detail views, 100
-     * typical players' pages and 5 heavy players' pages.
+     * typical players' ticket lists and 5 heavy players' ticket lists.
      */
     void serveTraffic() {
         for (long i = 1; i <= 300; i++) {
@@ -151,10 +151,10 @@ abstract class MyTicketsTest {
                     .query().listOfRows();
         }
         for (long player = 2; player < 102; player++) {
-            myTickets.latest(player, PAGE_SIZE);
+            myTickets.latest(player, LIST_SIZE);
         }
         for (int i = 0; i < 5; i++) {
-            myTickets.latest(HEAVY_PLAYER, PAGE_SIZE);
+            myTickets.latest(HEAVY_PLAYER, LIST_SIZE);
         }
     }
 

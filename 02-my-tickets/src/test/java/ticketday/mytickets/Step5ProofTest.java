@@ -10,7 +10,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class Step5PageTimeTest extends MyTicketsTest {
+class Step5ProofTest extends MyTicketsTest {
 
     private static final int LOADS = 50;
 
@@ -19,58 +19,58 @@ class Step5PageTimeTest extends MyTicketsTest {
 
     @Test
     void theDigestsShowTheFix() {
-        // Given - the usual traffic with the migrations' indexes only, and the page's statement in the digests
+        // Given - the usual traffic with the migrations' indexes only, and the ticket list's statement in the digests
         useIndexes();
-        final DigestSummary before = pageDigestAfterTraffic("step 5, digests before the index");
+        final DigestSummary before = listDigestAfterTraffic("step 5, digests before the index");
 
         // When - the same traffic again, with the index from step 4
-        useIndexes(MyTicketsIndexes.pageAndTotals());
-        final DigestSummary after = pageDigestAfterTraffic("step 5, digests with " + MyTicketsIndexes.pageAndTotals());
+        useIndexes(MyTicketsIndexes.listAndTotals());
+        final DigestSummary after = listDigestAfterTraffic("step 5, digests with " + MyTicketsIndexes.listAndTotals());
 
-        // Then - the same 105 pages, found in the same table you used to find the problem, examine at
+        // Then - the same 105 lists, found in the same table you used to find the problem, examine at
         // least ten times fewer rows
         assertTrue(after.rowsExamined() * 10 <= before.rowsExamined(),
                 "rows examined before " + before.rowsExamined() + ", after " + after.rowsExamined());
     }
 
-    /** Empties the digests, serves the usual traffic, prints the costliest statements, and returns the page's. */
-    private DigestSummary pageDigestAfterTraffic(String label) {
+    /** Empties the digests, serves the usual traffic, prints the costliest statements, and returns the ticket list's. */
+    private DigestSummary listDigestAfterTraffic(String label) {
         emptyTheDigests();
         serveTraffic();
         final List<DigestSummary> top = statementDigests.top(5);
         printDigests(label, top);
         return top.stream()
-                .filter(digest -> digest.digestText().contains(PAGE_DIGEST_MARK))
+                .filter(digest -> digest.digestText().contains(LIST_DIGEST_MARK))
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("the page's statement isn't in the digests: " + top));
+                .orElseThrow(() -> new AssertionError("the ticket list's statement isn't in the digests: " + top));
     }
 
     @Test
-    void theHeavyPlayersPageLoadsAtLeastFiveTimesFasterWithTheCoveringIndex() {
-        // Given - the heavy player's page and totals, loaded with the migrations' indexes only
+    void theHeavyPlayersTicketListLoadsAtLeastFiveTimesFasterWithTheCoveringIndex() {
+        // Given - the heavy player's ticket list and totals, loaded with the migrations' indexes only
         useIndexes();
-        final long beforeMillis = loadHeavyPlayersPage("step 5, the migrations' indexes only");
+        final long beforeMillis = loadHeavyPlayersList("step 5, the migrations' indexes only");
 
         // When - the same, with the index from step 4
-        useIndexes(MyTicketsIndexes.pageAndTotals());
-        final long afterMillis = loadHeavyPlayersPage("step 5, " + MyTicketsIndexes.pageAndTotals());
+        useIndexes(MyTicketsIndexes.listAndTotals());
+        final long afterMillis = loadHeavyPlayersList("step 5, " + MyTicketsIndexes.listAndTotals());
 
         // Then - at least five times faster, even with every page already in memory
         assertTrue(afterMillis * 5 <= beforeMillis, "before " + beforeMillis + " ms, after " + afterMillis + " ms");
     }
 
-    /** Loads the page and its totals LOADS times, prints the time per load, and returns the total. */
-    private long loadHeavyPlayersPage(String label) {
+    /** Loads the ticket list and its totals LOADS times, prints the time per load, and returns the total. */
+    private long loadHeavyPlayersList(String label) {
         // one load first, so both runs find the pages they need already in the buffer pool
-        myTickets.latest(HEAVY_PLAYER, PAGE_SIZE);
+        myTickets.latest(HEAVY_PLAYER, LIST_SIZE);
         myTickets.totals(HEAVY_PLAYER);
         final long start = System.nanoTime();
         for (int i = 0; i < LOADS; i++) {
-            myTickets.latest(HEAVY_PLAYER, PAGE_SIZE);
+            myTickets.latest(HEAVY_PLAYER, LIST_SIZE);
             myTickets.totals(HEAVY_PLAYER);
         }
         final long millis = (System.nanoTime() - start) / 1_000_000;
-        System.out.printf("%s%n  %,d loads of the page and its totals in %,d ms: %.1f ms each%n%n",
+        System.out.printf("%s%n  %,d loads of the ticket list and its totals in %,d ms: %.1f ms each%n%n",
                 label, LOADS, millis, (double) millis / LOADS);
         return millis;
     }

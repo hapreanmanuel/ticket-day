@@ -69,9 +69,9 @@ scenario:
   distinct values of `(player_id, ticket_id)`.
 - **It sits at the end.** Add a column after `sold_at`, and the primary key now comes after that
   column. `(player_id, sold_at, stake_cents)` covers the totals, but its entries are ordered by
-  `stake_cents` before `ticket_id`, and the page's sort comes back: 20,020 rows examined instead of
+  `stake_cents` before `ticket_id`, and the ticket list's sort comes back: 20,020 rows examined instead of
   20. Naming `ticket_id` yourself, as `(player_id, sold_at, ticket_id, stake_cents)`, puts it where
-  the page needs it, and InnoDB doesn't store it a second time: here both
+  the ticket list needs it, and InnoDB doesn't store it a second time: here both
   `(player_id, sold_at)` and `(player_id, sold_at, ticket_id)` take 32.6 MB.
 - **A wide primary key widens everything.** Every secondary index carries a copy of it. A 16-byte
   UUID (or a 36-character one stored as text) instead of an 8-byte `BIGINT` makes every secondary
@@ -169,7 +169,7 @@ Engines differ here:
   planning (`Constant row from p` in the plan), but still reads it.
 
 The same trap without a view: an ORM that loads whole entities selects every column, so no
-secondary index covers its queries. When a list page needs four columns, a projection (a DTO or
+secondary index covers its queries. When a list screen needs four columns, a projection (a DTO or
 an interface projection in Spring Data, a constructor expression in JPQL) selects four columns,
 and an index can cover it.
 

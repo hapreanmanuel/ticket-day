@@ -5,7 +5,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-/** The queries behind a player's "My tickets" page in the app. */
+/**
+ * The queries behind a player's "My tickets" screen in the app.
+ */
 @Repository
 public class MyTickets {
 
@@ -27,7 +29,7 @@ public class MyTickets {
     }
 
     /**
-     * Step 3: the same page in the receipt view's order. Purchases still come newest first, but the
+     * Step 3: the same ticket list in the receipt view's order. Purchases still come newest first, but the
      * tickets of one purchase appear in the order the player filled them in: the lower ticket id
      * first.
      */
