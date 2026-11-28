@@ -17,4 +17,16 @@ public record DigestSummary(
         long rowsExamined,
         long rowsSent,
         long totalMillis) {
+
+    /**
+     * The time spent on rows that were examined and then thrown away: what fixing this statement could
+     * give back. Zero for a statement that examined no rows. For a write it counts all of its time,
+     * since writes send no rows; rank reads and writes separately in real tooling.
+     */
+    public double wastedMillis() {
+        if (rowsExamined == 0) {
+            return 0;
+        }
+        return totalMillis * (1 - (double) rowsSent / rowsExamined);
+    }
 }

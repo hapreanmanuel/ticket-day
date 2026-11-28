@@ -88,12 +88,14 @@ class Step3ColumnOrderTest extends MyTicketsTest {
         final Measurement typical = measure("step 3, a typical player's ticket list, " + SOLD_AT_FIRST,
                 () -> myTickets.latest(TYPICAL_PLAYER, LIST_SIZE));
 
-        // Then - write your expectations as assertions, before you run this test. With this index, does
-        // the server read the heavy player's tickets and the typical player's the same way? Assert what
-        // you believe about each plan: which index it works through, whether it scans, and which of the
-        // two players costs more rows.
-        // Hints: a Measurement holds the plan as text, and whether the statement scanned a whole index.
-        // The optimizer plans each statement anew, from what its statistics say about the value it's given.
-        fail("Write the Then: your expectations for both players");
+        // The server will NOT pick the same index for the 2 requests.
+        // heavy - sold_at_first index used, scans true, higher cost
+        assertTrue(heavy.fullScan());
+        assertTrue(heavy.plan().contains("ix_ticket_sold_at_player"));
+        // typical - ix_ticket_player index used, scans false, lower cost, single page for all
+        assertFalse(typical.fullScan());
+        assertTrue(typical.plan().contains("ix_ticket_player"));
+
+        assertTrue(typical.micros() < heavy.micros());
     }
 }

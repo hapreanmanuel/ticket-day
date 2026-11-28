@@ -25,7 +25,17 @@ public class MyTickets {
      * @see JdbcClient.StatementSpec#query(Class)
      */
     public List<TicketSummary> latest(long playerId, int limit) {
-        throw new UnsupportedOperationException("Step 1");
+        return jdbcClient.sql(""" 
+                        SELECT ticket_id, draw_id, numbers, stake_cents, sold_at
+                        FROM ticket WHERE player_id = :player_id
+                        ORDER BY sold_at DESC, ticket_id DESC
+                        LIMIT :limit
+                        """)
+                .param("player_id", playerId)
+                .param("limit", limit)
+                .query(TicketSummary.class)
+                .list();
+
     }
 
     /**
@@ -34,7 +44,16 @@ public class MyTickets {
      * first.
      */
     public List<TicketSummary> latestInPurchaseOrder(long playerId, int limit) {
-        throw new UnsupportedOperationException("Step 3");
+        return jdbcClient.sql(""" 
+                        SELECT ticket_id, draw_id, numbers, stake_cents, sold_at
+                        FROM ticket WHERE player_id = :player_id
+                        ORDER BY sold_at DESC, ticket_id ASC
+                        LIMIT :limit
+                        """)
+                .param("player_id", playerId)
+                .param("limit", limit)
+                .query(TicketSummary.class)
+                .list();
     }
 
     /**
@@ -44,6 +63,16 @@ public class MyTickets {
      * @see JdbcClient.MappedQuerySpec#single()
      */
     public PlayerTotals totals(long playerId) {
-        throw new UnsupportedOperationException("Step 4");
+
+        return jdbcClient.sql("""
+                        SELECT
+                            COUNT(*) AS tickets,
+                            COALESCE(SUM(stake_cents), 0) AS stakeCents
+                        FROM ticket
+                        WHERE player_id = :player_id
+                        """)
+                .param("player_id", playerId)
+                .query(PlayerTotals.class)
+                .single();
     }
 }

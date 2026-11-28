@@ -3,6 +3,7 @@ package ticketday.mytickets.tooling;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,7 +27,14 @@ public class StatementDigests {
      * @see <a href="https://dev.mysql.com/doc/refman/8.4/en/performance-schema-statement-summary-tables.html">Statement summary tables</a>
      */
     public List<DigestSummary> top(int limit) {
-        throw new UnsupportedOperationException("Step 2");
+        return jdbcClient.sql("""
+                SELECT DIGEST_TEXT as digestText, COUNT_STAR as executions, SUM_ROWS_EXAMINED as rowsExamined,
+                SUM_ROWS_SENT as rowsSent, SUM_TIMER_WAIT / 1000000000 as totalMillis
+                FROM performance_schema.events_statements_summary_by_digest
+                ORDER BY totalMillis DESC LIMIT :limit
+                """)
+                .param("limit", limit)
+                .query(DigestSummary.class).list();
     }
 
     /**
@@ -41,6 +49,8 @@ public class StatementDigests {
      * @param digests the costliest statements, as {@link #top(int)} returns them
      */
     public Optional<DigestSummary> worthFixing(List<DigestSummary> digests) {
-        throw new UnsupportedOperationException("Step 2");
+        return digests.stream()
+                .filter(digest -> digest.wastedMillis() > 0)
+                .max(Comparator.comparingDouble(DigestSummary::wastedMillis));
     }
 }
