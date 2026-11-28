@@ -24,10 +24,10 @@ steps with given tests.
 
 ## Scenarios
 
-1. [Partner import](01-partner-import/README.md): a partner's nightly ticket file takes an hour
-   to import.
-2. [My tickets](02-my-tickets/README.md): "My tickets" takes seconds to open for the players who
-   play the most.
+1. [Commits and batch inserts](01-commits-and-batch-inserts/README.md): a partner's nightly
+   ticket file takes an hour to import.
+2. [Composite and covering indexes](02-composite-and-covering-indexes/README.md): "My tickets"
+   takes seconds to open for the players who play the most.
 
 ## Background
 
@@ -41,4 +41,4 @@ steps with given tests.
 ./mvnw test
 ```
 
-One scenario: `./mvnw test -pl 01-partner-import -am`.
+One scenario: `./mvnw test -pl 01-commits-and-batch-inserts -am`.

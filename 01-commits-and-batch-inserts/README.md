@@ -1,4 +1,4 @@
-# Partner import
+# Commits and batch inserts
 
 **A retail partner's nightly ticket file takes an hour to import.**
 

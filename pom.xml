@@ -18,8 +18,8 @@
 
     <modules>
         <module>database</module>
-        <module>01-partner-import</module>
-        <module>02-my-tickets</module>
+        <module>01-commits-and-batch-inserts</module>
+        <module>02-composite-and-covering-indexes</module>
     </modules>
 
     <properties>

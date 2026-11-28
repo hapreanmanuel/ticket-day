@@ -1,4 +1,4 @@
-# My tickets
+# Composite and covering indexes
 
 **"My tickets" takes seconds to open for the players who play the most.**
 
