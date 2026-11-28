@@ -1,5 +1,7 @@
-package ticketday.partnerimport;
+package ticketday.partnerimport.service;
 
+import ticketday.partnerimport.model.PartnerFile;
+import ticketday.partnerimport.model.PartnerTicket;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -8,7 +10,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Imports a retail partner's ticket file into the ticket table, with the partner as the sales channel.
  */
 @Service
-public class PartnerTicketImport {
+public class PartnerTicketImportService {
 
     private static final String INSERT_TICKET = "INSERT INTO ticket (draw_id, sales_channel, channel_ref, numbers, stake_cents, sold_at) " +
             "VALUES (?, ?, ?, ?, ?, ?)";
@@ -16,7 +18,7 @@ public class PartnerTicketImport {
     private final JdbcTemplate jdbcTemplate;
     private final TransactionTemplate transactionTemplate;
 
-    public PartnerTicketImport(JdbcTemplate jdbcTemplate, TransactionTemplate transactionTemplate) {
+    public PartnerTicketImportService(JdbcTemplate jdbcTemplate, TransactionTemplate transactionTemplate) {
         this.jdbcTemplate = jdbcTemplate;
         this.transactionTemplate = transactionTemplate;
     }

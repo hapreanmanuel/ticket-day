@@ -1,4 +1,4 @@
-package ticketday.partnerimport;
+package ticketday.partnerimport.model;
 
 import java.util.List;
 

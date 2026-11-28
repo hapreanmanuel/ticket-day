@@ -1,5 +1,6 @@
 package ticketday.mytickets;
 
+import ticketday.mytickets.model.TicketSummary;
 import org.junit.jupiter.api.Test;
 import ticketday.mytickets.tooling.MyTicketsIndexes;
 
@@ -23,7 +24,7 @@ class Step3ColumnOrderTest extends MyTicketsTest {
 
         // When - the heavy player's ticket list is loaded
         final Measurement measured = measure("step 3, a heavy player's ticket list, " + MyTicketsIndexes.latestFirst(),
-                () -> myTickets.latest(HEAVY_PLAYER, LIST_SIZE));
+                () -> ticketRepository.latest(HEAVY_PLAYER, LIST_SIZE));
 
         // Then - the index hands over the newest 20 in list order, ties included: nothing else is read or sorted
         assertEquals(LIST_SIZE, measured.rowsExamined());
@@ -38,7 +39,7 @@ class Step3ColumnOrderTest extends MyTicketsTest {
 
         // When - a typical player's ticket list is loaded
         final Measurement measured = measure("step 3, a typical player's ticket list, " + MyTicketsIndexes.latestFirst(),
-                () -> myTickets.latest(TYPICAL_PLAYER, LIST_SIZE));
+                () -> ticketRepository.latest(TYPICAL_PLAYER, LIST_SIZE));
 
         // Then - still no more rows than the player has
         assertTrue(measured.rowsExamined() <= TYPICAL_PLAYER_TICKETS, "rows examined: " + measured.rowsExamined());
@@ -50,7 +51,7 @@ class Step3ColumnOrderTest extends MyTicketsTest {
         useIndexes(MyTicketsIndexes.purchaseOrder());
 
         // When - a list of 7 is loaded in the receipt view's order
-        final List<TicketSummary> tickets = myTickets.latestInPurchaseOrder(HEAVY_PLAYER, 7);
+        final List<TicketSummary> tickets = ticketRepository.latestInPurchaseOrder(HEAVY_PLAYER, 7);
 
         // Then - newest purchase first, and within a purchase, the lower ticket id first
         assertEquals(7, tickets.size());
@@ -59,7 +60,7 @@ class Step3ColumnOrderTest extends MyTicketsTest {
                                 .thenComparing(TicketSummary::ticketId))
                         .toList(),
                 tickets);
-        assertEquals(myTickets.latest(HEAVY_PLAYER, 5).getFirst().soldAt(), tickets.getFirst().soldAt());
+        assertEquals(ticketRepository.latest(HEAVY_PLAYER, 5).getFirst().soldAt(), tickets.getFirst().soldAt());
     }
 
     @Test
@@ -69,7 +70,7 @@ class Step3ColumnOrderTest extends MyTicketsTest {
 
         // When - the heavy player's receipt view is loaded
         final Measurement measured = measure("step 3, a heavy player's receipt view, " + MyTicketsIndexes.purchaseOrder(),
-                () -> myTickets.latestInPurchaseOrder(HEAVY_PLAYER, LIST_SIZE));
+                () -> ticketRepository.latestInPurchaseOrder(HEAVY_PLAYER, LIST_SIZE));
 
         // Then - like the ticket list with its index: 20 rows read, nothing sorted
         assertEquals(LIST_SIZE, measured.rowsExamined());
@@ -84,9 +85,9 @@ class Step3ColumnOrderTest extends MyTicketsTest {
 
         // When - the heavy player's ticket list and a typical player's ticket list are loaded
         final Measurement heavy = measure("step 3, a heavy player's ticket list, " + SOLD_AT_FIRST,
-                () -> myTickets.latest(HEAVY_PLAYER, LIST_SIZE));
+                () -> ticketRepository.latest(HEAVY_PLAYER, LIST_SIZE));
         final Measurement typical = measure("step 3, a typical player's ticket list, " + SOLD_AT_FIRST,
-                () -> myTickets.latest(TYPICAL_PLAYER, LIST_SIZE));
+                () -> ticketRepository.latest(TYPICAL_PLAYER, LIST_SIZE));
 
         // Then - write your expectations as assertions, before you run this test. With this index, does
         // the server read the heavy player's tickets and the typical player's the same way? Assert what

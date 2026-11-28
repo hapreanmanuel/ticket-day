@@ -4,7 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import ticketday.mytickets.tooling.DigestSummary;
-import ticketday.mytickets.tooling.StatementDigests;
+import ticketday.mytickets.tooling.StatementDigestRepository;
 
 import java.util.List;
 
@@ -23,7 +23,7 @@ class Step2FindItInTheDigestsTest extends MyTicketsTest {
     private static final String UPDATE = "UPDATE player SET email = email WHERE player_id = 2";
 
     @Autowired
-    StatementDigests statementDigests;
+    StatementDigestRepository statementDigestRepository;
 
     @BeforeEach
     void onlyTheMigrationsIndexes() {
@@ -37,10 +37,10 @@ class Step2FindItInTheDigestsTest extends MyTicketsTest {
 
         // When - the app serves its usual traffic
         serveTraffic();
-        final List<DigestSummary> top = statementDigests.top(5);
+        final List<DigestSummary> top = statementDigestRepository.top(5);
 
         // Then - the ticket list's statement comes first: one shape for all 105 lists, whichever the player
-        printDigests("step 2, the costliest statements", top);
+        logDigests("step 2, the costliest statements", top);
         final DigestSummary first = top.getFirst();
         assertTrue(first.digestText().contains(LIST_DIGEST_MARK), first.digestText());
         assertEquals(105, first.executions());
@@ -60,11 +60,11 @@ class Step2FindItInTheDigestsTest extends MyTicketsTest {
         }
         jdbcClient.sql(CHEAP_BUT_WASTEFUL).query().listOfRows();
         jdbcClient.sql(UPDATE).update();
-        final List<DigestSummary> top = statementDigests.top(10);
-        printDigests("step 2, with the export", top);
+        final List<DigestSummary> top = statementDigestRepository.top(10);
+        logDigests("step 2, with the export", top);
 
         // When - you choose the statement to fix first
-        final DigestSummary chosen = statementDigests.worthFixing(top).orElseThrow();
+        final DigestSummary chosen = statementDigestRepository.worthFixing(top).orElseThrow();
 
         // Then - the export costs the most time, but it sends every row it reads: an index can't make it read less.
         // The cheap statement wastes more per row but costs almost nothing, and the update sends no rows by nature.
@@ -73,6 +73,6 @@ class Step2FindItInTheDigestsTest extends MyTicketsTest {
         assertTrue(top.stream().anyMatch(digest -> digest.digestText().startsWith("SELECT MAX")), top.toString());
         assertTrue(top.stream().anyMatch(digest -> digest.digestText().startsWith("UPDATE")), top.toString());
         assertTrue(chosen.digestText().contains(LIST_DIGEST_MARK), "chosen: " + chosen.digestText());
-        System.out.printf("step 2, worth fixing first%n  %s%n%n", chosen.digestText());
+        log.info("step 2, worth fixing first: {}", chosen.digestText());
     }
 }

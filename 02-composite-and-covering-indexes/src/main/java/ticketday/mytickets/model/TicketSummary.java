@@ -1,4 +1,4 @@
-package ticketday.mytickets;
+package ticketday.mytickets.model;
 
 import java.time.LocalDateTime;
 

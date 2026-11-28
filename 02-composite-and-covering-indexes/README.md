@@ -28,11 +28,11 @@ day, when they all check their tickets, the database's CPU climbs. The index is 
 
 The app's code is in `ticketday.mytickets`:
 
-- `MyTickets`: the screen's two queries, the ticket list and the header, with `JdbcClient`.
+- `TicketRepository`: the screen's two queries, the ticket list and the header, with `JdbcClient`.
 
 The scenario's tooling, which a real app wouldn't contain, is in `ticketday.mytickets.tooling`:
 
-- `StatementDigests`: a query on `performance_schema` that finds the statements costing the most
+- `StatementDigestRepository`: a query on `performance_schema` that finds the statements costing the most
   in total time. In a real system, monitoring runs it.
 - `MyTicketsIndexes`: the indexes you try, each as its `CREATE INDEX` statement. The tests create
   them, one step at a time, on a table that has only the indexes from the migrations. In a real
@@ -66,7 +66,7 @@ Each measured test runs one statement and reads what the server did for it:
 - **The plan**, from `EXPLAIN ANALYZE`. `EXPLAIN` shows how the optimizer plans to run a statement.
   `EXPLAIN FORMAT=TREE` shows the plan as a tree of steps, read from the innermost line outwards.
   `EXPLAIN ANALYZE` runs the statement and adds what each step really did: its time and how many
-  rows it produced. The tests print the analyzed plan and check the tree.
+  rows it produced. The tests log the analyzed plan and check the tree.
 
 The counters and the statement history are server-wide, so the tests run one at a time on a
 container of their own, as in scenario commits-and-batch-inserts.
@@ -113,7 +113,7 @@ statement shape. `DigestSummary`'s Javadoc maps each of its fields to a column (
 execution count; `SUM_TIMER_WAIT` is in picoseconds); alias the columns to those names and
 `JdbcClient` maps the rows. Keep this schema's statements only (`SCHEMA_NAME`). Rank by what costs,
 not by what runs often: try ordering by `COUNT_STAR` and see the test fail. Then write
-`worthFixing`: the tests print rows examined per row sent next to each statement, which is the
+`worthFixing`: the tests log rows examined per row sent next to each statement, which is the
 number your choice should rest on.
 
 ### 3. Column order
@@ -166,7 +166,7 @@ plan, then remember where InnoDB puts the primary key in a secondary index.
 same traffic, run again with the index, should show the ticket list's statement collapse in the same
 digest table step 2 used to find it.
 
-*Look at:* the two digest tables and the times `Step5ProofTest` prints. It uses your `top` from
+*Look at:* the two digest tables and the times `Step5ProofTest` logs. It uses your `top` from
 step 2 and your index from step 4; there's nothing new to write.
 
 ## Investigation path

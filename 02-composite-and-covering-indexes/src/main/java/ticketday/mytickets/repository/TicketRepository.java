@@ -1,5 +1,7 @@
-package ticketday.mytickets;
+package ticketday.mytickets.repository;
 
+import ticketday.mytickets.model.PlayerTotals;
+import ticketday.mytickets.model.TicketSummary;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -9,11 +11,11 @@ import java.util.List;
  * The queries behind a player's "My tickets" screen in the app.
  */
 @Repository
-public class MyTickets {
+public class TicketRepository {
 
     private final JdbcClient jdbcClient;
 
-    public MyTickets(JdbcClient jdbcClient) {
+    public TicketRepository(JdbcClient jdbcClient) {
         this.jdbcClient = jdbcClient;
     }
 
