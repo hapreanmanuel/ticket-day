@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import ticketday.mytickets.tooling.DigestSummary;
 import ticketday.mytickets.tooling.MyTicketsIndexes;
-import ticketday.mytickets.tooling.StatementDigests;
+import ticketday.mytickets.tooling.StatementDigestRepository;
 
 import java.util.List;
 
@@ -15,7 +15,7 @@ class Step5ProofTest extends MyTicketsTest {
     private static final int LOADS = 50;
 
     @Autowired
-    StatementDigests statementDigests;
+    StatementDigestRepository statementDigestRepository;
 
     @Test
     void theDigestsShowTheFix() {
@@ -33,12 +33,12 @@ class Step5ProofTest extends MyTicketsTest {
                 "rows examined before " + before.rowsExamined() + ", after " + after.rowsExamined());
     }
 
-    /** Empties the digests, serves the usual traffic, prints the costliest statements, and returns the ticket list's. */
+    /** Empties the digests, serves the usual traffic, logs the costliest statements, and returns the ticket list's. */
     private DigestSummary listDigestAfterTraffic(String label) {
         emptyTheDigests();
         serveTraffic();
-        final List<DigestSummary> top = statementDigests.top(5);
-        printDigests(label, top);
+        final List<DigestSummary> top = statementDigestRepository.top(5);
+        logDigests(label, top);
         return top.stream()
                 .filter(digest -> digest.digestText().contains(LIST_DIGEST_MARK))
                 .findFirst()
@@ -59,19 +59,19 @@ class Step5ProofTest extends MyTicketsTest {
         assertTrue(afterMillis * 5 <= beforeMillis, "before " + beforeMillis + " ms, after " + afterMillis + " ms");
     }
 
-    /** Loads the ticket list and its totals LOADS times, prints the time per load, and returns the total. */
+    /** Loads the ticket list and its totals LOADS times, logs the time per load, and returns the total. */
     private long loadHeavyPlayersList(String label) {
         // one load first, so both runs find the pages they need already in the buffer pool
-        myTickets.latest(HEAVY_PLAYER, LIST_SIZE);
-        myTickets.totals(HEAVY_PLAYER);
+        ticketRepository.latest(HEAVY_PLAYER, LIST_SIZE);
+        ticketRepository.totals(HEAVY_PLAYER);
         final long start = System.nanoTime();
         for (int i = 0; i < LOADS; i++) {
-            myTickets.latest(HEAVY_PLAYER, LIST_SIZE);
-            myTickets.totals(HEAVY_PLAYER);
+            ticketRepository.latest(HEAVY_PLAYER, LIST_SIZE);
+            ticketRepository.totals(HEAVY_PLAYER);
         }
         final long millis = (System.nanoTime() - start) / 1_000_000;
-        System.out.printf("%s%n  %,d loads of the ticket list and its totals in %,d ms: %.1f ms each%n%n",
-                label, LOADS, millis, (double) millis / LOADS);
+        log.info("{}: {} loads of the ticket list and its totals in {} ms, {} ms each",
+                label, String.format("%,d", LOADS), String.format("%,d", millis), String.format("%.1f", (double) millis / LOADS));
         return millis;
     }
 }

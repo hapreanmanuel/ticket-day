@@ -22,7 +22,7 @@ the tickets already stored.
 
 ## What you write
 
-`PartnerTicketImport` gets a `JdbcTemplate` and a `TransactionTemplate`. Each method's stub
+`PartnerTicketImportService` gets a `JdbcTemplate` and a `TransactionTemplate`. Each method's stub
 throws until you write it. The schema is given (`database/src/main/resources/db/migration`),
 and the tests are given: one test class per step.
 
@@ -78,7 +78,7 @@ file waits for the disk once. The price is all or nothing.
 *Predict:* the `INSERT` count and the transaction count for 2,000 tickets. With a broken ticket
 at position 1,234, how many tickets are left in the table?
 
-*Look at:* `TransactionTemplate.executeWithoutResult`. The test also prints the redo log flushes,
+*Look at:* `TransactionTemplate.executeWithoutResult`. The test also logs the redo log flushes,
 without asserting them. Compare the number with step 1: it is lower, but far from one. Since
 MySQL 8.0, a dedicated log flusher thread flushes whatever has been written, in the
 background. One transaction doesn't stop the flushes; it stops the inserts from waiting for them.
@@ -120,7 +120,7 @@ find out which test fails, and why.
 *Predict:* how much faster are chunks of 1,000 than one by one, for 10,000 tickets, with the
 data in memory? Would the gap grow or shrink on a real disk?
 
-*Look at:* the times `Step6ThroughputTest` prints. Try other chunk sizes.
+*Look at:* the times `Step6ThroughputTest` logs. Try other chunk sizes.
 
 ## Investigation path
 
@@ -142,7 +142,7 @@ update), jpa-n-plus-1-and-batching (Hibernate batching and `IDENTITY` ids), repl
 
 ## Findings
 
-`./mvnw test -pl 01-commits-and-batch-inserts -am` prints each step's measurements.
+`./mvnw test -pl 01-commits-and-batch-inserts -am` logs each step's measurements.
 
 | Step | INSERT statements | Transactions | Redo log flushes | Time    |
 |---|-------------------|--------------|------------------|---------|

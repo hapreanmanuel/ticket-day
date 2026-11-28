@@ -1,5 +1,6 @@
 package ticketday.partnerimport;
 
+import ticketday.partnerimport.model.PartnerFile;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -21,7 +22,7 @@ class Step3BatchesTest extends PartnerImportTest {
 
         // When - it is imported in JDBC batches of 500, in one transaction
         final Measurement measured = measure("step 3, JDBC batches",
-                () -> partnerTicketImport.importInBatches(file, 500));
+                () -> partnerTicketImportService.importInBatches(file, 500));
 
         // Then - all stored in a single transaction, and the server still executed 2,000 separate INSERTs
         assertEquals(2_000, ticketCount());

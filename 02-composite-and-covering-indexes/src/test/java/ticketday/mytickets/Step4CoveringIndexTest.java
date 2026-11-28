@@ -1,5 +1,6 @@
 package ticketday.mytickets;
 
+import ticketday.mytickets.model.PlayerTotals;
 import org.junit.jupiter.api.Test;
 import ticketday.mytickets.tooling.MyTicketsIndexes;
 
@@ -20,8 +21,8 @@ class Step4CoveringIndexTest extends MyTicketsTest {
                 .query(PlayerTotals.class).single();
 
         // When - the screen header's totals are loaded, for them and for a player with no tickets yet
-        final PlayerTotals heavy = myTickets.totals(HEAVY_PLAYER);
-        final PlayerTotals none = myTickets.totals(50_001);
+        final PlayerTotals heavy = ticketRepository.totals(HEAVY_PLAYER);
+        final PlayerTotals none = ticketRepository.totals(50_001);
 
         // Then - the same numbers; zero, not null, for no tickets
         assertEquals(expected, heavy);
@@ -37,7 +38,7 @@ class Step4CoveringIndexTest extends MyTicketsTest {
 
         // When - the heavy player's totals are loaded
         final Measurement measured = measure("step 4, the heavy player's totals, " + MyTicketsIndexes.latestFirst(),
-                () -> myTickets.totals(HEAVY_PLAYER));
+                () -> ticketRepository.totals(HEAVY_PLAYER));
 
         // Then - each of the 20,000 index entries leads to a lookup in the clustered index, several pages each
         assertEquals(HEAVY_PLAYER_TICKETS, measured.rowsExamined());
@@ -52,7 +53,7 @@ class Step4CoveringIndexTest extends MyTicketsTest {
 
         // When - the heavy player's totals are loaded
         final Measurement measured = measure("step 4, the heavy player's totals, " + MyTicketsIndexes.listAndTotals(),
-                () -> myTickets.totals(HEAVY_PLAYER));
+                () -> ticketRepository.totals(HEAVY_PLAYER));
 
         // Then - the same 20,000 entries, read from the index alone: a few hundred pages
         assertEquals(HEAVY_PLAYER_TICKETS, measured.rowsExamined());
@@ -62,7 +63,7 @@ class Step4CoveringIndexTest extends MyTicketsTest {
                 the columns totals() reads with the columns in your index.
                 """ + measured.plan());
         assertTrue(measured.pageReads() <= 5_000, measured.pageReads() + """
-                 page reads for one player's totals, a few for every ticket they own. Hint: the plan printed \
+                 page reads for one player's totals, a few for every ticket they own. Hint: the plan logged \
                 above shows where they go.""");
     }
 
@@ -73,7 +74,7 @@ class Step4CoveringIndexTest extends MyTicketsTest {
 
         // When - the heavy player's ticket list is loaded
         final Measurement measured = measure("step 4, the heavy player's ticket list, " + MyTicketsIndexes.listAndTotals(),
-                () -> myTickets.latest(HEAVY_PLAYER, LIST_SIZE));
+                () -> ticketRepository.latest(HEAVY_PLAYER, LIST_SIZE));
 
         // Then - as in step 3: 20 rows read, none sorted
         assertEquals(0, measured.rowsSorted(), measured.rowsSorted() + """

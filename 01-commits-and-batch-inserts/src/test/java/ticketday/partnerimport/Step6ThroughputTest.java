@@ -1,5 +1,6 @@
 package ticketday.partnerimport;
 
+import ticketday.partnerimport.model.PartnerFile;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -21,10 +22,10 @@ class Step6ThroughputTest extends PartnerImportTest {
 
         // When - it is imported one by one, then (into an empty table again) in chunks of 1,000
         final long oneByOneMillis = measure("step 6, one by one",
-                () -> partnerTicketImport.importOneByOne(file)).millis();
+                () -> partnerTicketImportService.importOneByOne(file)).millis();
         jdbcClient.sql("DELETE FROM ticket").update();
         final long chunkedMillis = measure("step 6, chunks of 1,000",
-                () -> partnerTicketImport.importInChunks(file, 1_000)).millis();
+                () -> partnerTicketImportService.importInChunks(file, 1_000)).millis();
 
         // Then - the chunked import is at least five times faster, even with the data in memory
         assertTrue(chunkedMillis * 5 <= oneByOneMillis,

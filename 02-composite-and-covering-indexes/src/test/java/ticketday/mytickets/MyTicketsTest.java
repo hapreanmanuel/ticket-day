@@ -1,6 +1,9 @@
 package ticketday.mytickets;
 
+import ticketday.mytickets.repository.TicketRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -47,11 +50,13 @@ abstract class MyTicketsTest {
     private static boolean filled;
     private static List<String> extraIndexes = List.of();
 
+    final Logger log = LoggerFactory.getLogger(getClass());
+
     @Autowired
     JdbcClient jdbcClient;
 
     @Autowired
-    MyTickets myTickets;
+    TicketRepository ticketRepository;
 
     ServerStatus serverStatus;
 
@@ -110,8 +115,8 @@ abstract class MyTicketsTest {
         jdbcClient.sql("SET SESSION sql_log_bin = 1").update();
         jdbcClient.sql("ANALYZE TABLE ticket, player, draw").query().listOfRows();
         extraIndexes = List.of();
-        System.out.printf("filled the ticket table: %,d tickets in %,d ms%n%n",
-                TICKETS, (System.nanoTime() - start) / 1_000_000);
+        log.info("filled the ticket table: {} tickets in {} ms",
+                String.format("%,d", TICKETS), String.format("%,d", (System.nanoTime() - start) / 1_000_000));
     }
 
     /**
@@ -151,10 +156,10 @@ abstract class MyTicketsTest {
                     .query().listOfRows();
         }
         for (long player = 2; player < 102; player++) {
-            myTickets.latest(player, LIST_SIZE);
+            ticketRepository.latest(player, LIST_SIZE);
         }
         for (int i = 0; i < 5; i++) {
-            myTickets.latest(HEAVY_PLAYER, LIST_SIZE);
+            ticketRepository.latest(HEAVY_PLAYER, LIST_SIZE);
         }
     }
 
@@ -163,19 +168,18 @@ abstract class MyTicketsTest {
     }
 
     /**
-     * Prints the digests as a table, with rows examined per row sent: the waste in each statement.
+     * Logs the digests as a table, with rows examined per row sent: the waste in each statement.
      */
-    static void printDigests(String label, List<DigestSummary> digests) {
-        System.out.println(label);
-        System.out.printf("  %10s %14s %10s %14s %9s  %s%n",
-                "executions", "rows examined", "rows sent", "examined/sent", "total ms", "statement");
+    void logDigests(String label, List<DigestSummary> digests) {
+        final StringBuilder table = new StringBuilder(label).append('\n').append(String.format("  %10s %14s %10s %14s %9s  %s",
+                "executions", "rows examined", "rows sent", "examined/sent", "total ms", "statement"));
         for (DigestSummary digest : digests) {
-            System.out.printf("  %,10d %,14d %,10d %,14d %,9d  %s%n",
+            table.append('\n').append(String.format("  %,10d %,14d %,10d %,14d %,9d  %s",
                     digest.executions(), digest.rowsExamined(), digest.rowsSent(),
                     digest.rowsExamined() / Math.max(1, digest.rowsSent()), digest.totalMillis(),
-                    digest.digestText());
+                    digest.digestText()));
         }
-        System.out.println();
+        log.info("{}", table);
     }
 
     /**
@@ -220,7 +224,7 @@ abstract class MyTicketsTest {
                 .flatMap(String::lines)
                 .map(line -> "    " + line)
                 .collect(Collectors.joining("\n"));
-        System.out.printf("""
+        log.info("{}", String.format("""
                         %s
                           rows examined  %,9d
                           rows sent      %,9d
@@ -229,9 +233,8 @@ abstract class MyTicketsTest {
                           page reads     %,9d
                           time           %,9.1f ms
                           %s
-                        %s
-                        %n""", label, measurement.rowsExamined(), measurement.rowsSent(), measurement.rowsSorted(),
-                measurement.fullScan() ? "yes" : "no", measurement.pageReads(), micros / 1000.0, sql, analyzed);
+                        %s""", label, measurement.rowsExamined(), measurement.rowsSent(), measurement.rowsSorted(),
+                measurement.fullScan() ? "yes" : "no", measurement.pageReads(), micros / 1000.0, sql, analyzed));
         return measurement;
     }
 }

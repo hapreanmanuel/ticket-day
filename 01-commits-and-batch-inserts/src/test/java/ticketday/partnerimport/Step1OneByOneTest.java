@@ -1,5 +1,6 @@
 package ticketday.partnerimport;
 
+import ticketday.partnerimport.model.PartnerFile;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -21,7 +22,7 @@ class Step1OneByOneTest extends PartnerImportTest {
         final PartnerFile file = partnerFile(2_000);
 
         // When - it is imported one ticket at a time
-        partnerTicketImport.importOneByOne(file);
+        partnerTicketImportService.importOneByOne(file);
 
         // Then - all 2,000 are in the table
         assertEquals(2_000, ticketCount());
@@ -33,7 +34,7 @@ class Step1OneByOneTest extends PartnerImportTest {
         final PartnerFile file = partnerFile(2_000);
 
         // When - it is imported one ticket at a time
-        final Measurement measured = measure("step 1, separate transaction for each ticket", () -> partnerTicketImport.importOneByOne(file));
+        final Measurement measured = measure("step 1, separate transaction for each ticket", () -> partnerTicketImportService.importOneByOne(file));
 
         // Then - one INSERT and one transaction per ticket, and at least one redo log flush per ticket
         assertEquals(2_000, measured.inserts());

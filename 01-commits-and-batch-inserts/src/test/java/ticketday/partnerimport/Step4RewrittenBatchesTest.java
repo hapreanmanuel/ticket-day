@@ -1,5 +1,6 @@
 package ticketday.partnerimport;
 
+import ticketday.partnerimport.model.PartnerFile;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -21,7 +22,7 @@ class Step4RewrittenBatchesTest extends PartnerImportTest {
 
         // When - the same code as step 3 runs, with rewriteBatchedStatements=true on the connection
         final Measurement measured = measure("step 4, rewritten batches",
-                () -> partnerTicketImport.importInBatches(file, 500));
+                () -> partnerTicketImportService.importInBatches(file, 500));
 
         // Then - all stored in a single transaction, with one INSERT per batch of 500
         assertEquals(2_000, ticketCount());

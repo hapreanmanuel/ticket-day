@@ -13,11 +13,11 @@ import java.util.Optional;
  * real system, monitoring runs this query (or reads the {@code sys} schema's views over it).
  */
 @Repository
-public class StatementDigests {
+public class StatementDigestRepository {
 
     private final JdbcClient jdbcClient;
 
-    public StatementDigests(JdbcClient jdbcClient) {
+    public StatementDigestRepository(JdbcClient jdbcClient) {
         this.jdbcClient = jdbcClient;
     }
 

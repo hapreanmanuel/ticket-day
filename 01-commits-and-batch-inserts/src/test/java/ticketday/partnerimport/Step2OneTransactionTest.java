@@ -1,5 +1,6 @@
 package ticketday.partnerimport;
 
+import ticketday.partnerimport.model.PartnerFile;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessException;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -23,7 +24,7 @@ class Step2OneTransactionTest extends PartnerImportTest {
 
         // When - it is imported in one transaction
         final Measurement measured = measure("step 2, one transaction",
-                () -> partnerTicketImport.importInOneTransaction(file));
+                () -> partnerTicketImportService.importInOneTransaction(file));
 
         // Then - still one INSERT per ticket, but a single transaction; the flushes aren't asserted:
         // compare them with step 1, and see the README
@@ -38,7 +39,7 @@ class Step2OneTransactionTest extends PartnerImportTest {
         final PartnerFile file = withBrokenTicketAt(partnerFile(2_000), 1_234);
 
         // When - it is imported in one transaction
-        assertThrows(DataAccessException.class, () -> partnerTicketImport.importInOneTransaction(file));
+        assertThrows(DataAccessException.class, () -> partnerTicketImportService.importInOneTransaction(file));
 
         // Then - nothing was stored, not even the 1,233 good tickets before it
         assertEquals(0, ticketCount());

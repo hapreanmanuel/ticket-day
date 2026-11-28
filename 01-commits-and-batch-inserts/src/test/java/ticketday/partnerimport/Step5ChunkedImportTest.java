@@ -1,5 +1,6 @@
 package ticketday.partnerimport;
 
+import ticketday.partnerimport.model.PartnerFile;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessException;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -22,7 +23,7 @@ class Step5ChunkedImportTest extends PartnerImportTest {
         final PartnerFile file = withBrokenTicketAt(partnerFile(2_000), 1_234);
 
         // When - it is imported in chunks of 500, each its own transaction
-        assertThrows(DataAccessException.class, () -> partnerTicketImport.importInChunks(file, 500));
+        assertThrows(DataAccessException.class, () -> partnerTicketImportService.importInChunks(file, 500));
 
         // Then - the first two chunks stayed; the third, holding the broken ticket, rolled back
         assertEquals(1_000, ticketCount());
@@ -33,11 +34,11 @@ class Step5ChunkedImportTest extends PartnerImportTest {
         // Given - an import that stopped at the broken ticket, after two chunks
         final PartnerFile fixedFile = partnerFile(2_000);
         assertThrows(DataAccessException.class,
-                () -> partnerTicketImport.importInChunks(withBrokenTicketAt(fixedFile, 1_234), 500));
+                () -> partnerTicketImportService.importInChunks(withBrokenTicketAt(fixedFile, 1_234), 500));
 
         // When - the partner sends the fixed file, and the whole file is imported again
         final Measurement measured = measure("step 5, re-import after fix",
-                () -> partnerTicketImport.importInChunks(fixedFile, 500));
+                () -> partnerTicketImportService.importInChunks(fixedFile, 500));
 
         // Then - every ticket is stored exactly once, and each chunk reached the server as one INSERT
         assertEquals(4, measured.inserts());
@@ -49,10 +50,10 @@ class Step5ChunkedImportTest extends PartnerImportTest {
     void importingTheSameFileTwiceStoresItOnce() {
         // Given - a file of 2,000 tickets, already imported
         final PartnerFile file = partnerFile(2_000);
-        partnerTicketImport.importInChunks(file, 500);
+        partnerTicketImportService.importInChunks(file, 500);
 
         // When - the same file arrives again and is imported
-        partnerTicketImport.importInChunks(file, 500);
+        partnerTicketImportService.importInChunks(file, 500);
 
         // Then - still 2,000 tickets
         assertEquals(2_000, ticketCount());

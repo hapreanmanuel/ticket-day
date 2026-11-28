@@ -1,5 +1,6 @@
 package ticketday.mytickets;
 
+import ticketday.mytickets.model.TicketSummary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +22,7 @@ class Step1TheTicketListAsItIsTest extends MyTicketsTest {
         // Given - a heavy player, whose tickets were bought 5 at a time, so 5 share each sold_at
 
         // When - a list of 7 is loaded: one whole purchase, and part of the one before
-        final List<TicketSummary> tickets = myTickets.latest(HEAVY_PLAYER, 7);
+        final List<TicketSummary> tickets = ticketRepository.latest(HEAVY_PLAYER, 7);
 
         // Then - newest first, the higher ticket id first among tickets bought together
         assertEquals(7, tickets.size());
@@ -48,7 +49,7 @@ class Step1TheTicketListAsItIsTest extends MyTicketsTest {
 
         // When - their ticket list is loaded
         final Measurement measured = measure("step 1, a typical player's ticket list",
-                () -> myTickets.latest(TYPICAL_PLAYER, LIST_SIZE));
+                () -> ticketRepository.latest(TYPICAL_PLAYER, LIST_SIZE));
 
         // Then - the server examined about as many rows as it sent
         assertEquals(LIST_SIZE, measured.rowsSent());
@@ -61,7 +62,7 @@ class Step1TheTicketListAsItIsTest extends MyTicketsTest {
 
         // When - their list of 20 is loaded
         final Measurement measured = measure("step 1, a heavy player's ticket list",
-                () -> myTickets.latest(HEAVY_PLAYER, LIST_SIZE));
+                () -> ticketRepository.latest(HEAVY_PLAYER, LIST_SIZE));
 
         // Then - the index on player_id is used, and still every one of their tickets is read, then sorted
         assertEquals(LIST_SIZE, measured.rowsSent());

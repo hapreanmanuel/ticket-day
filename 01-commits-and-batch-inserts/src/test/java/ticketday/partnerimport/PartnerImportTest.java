@@ -1,6 +1,11 @@
 package ticketday.partnerimport;
 
+import ticketday.partnerimport.service.PartnerTicketImportService;
+import ticketday.partnerimport.model.PartnerFile;
+import ticketday.partnerimport.model.PartnerTicket;
 import org.junit.jupiter.api.BeforeEach;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -20,11 +25,13 @@ abstract class PartnerImportTest {
     static final long DRAW_ID = 1;
     static final String PARTNER = "KIOSK_NORD";
 
+    final Logger log = LoggerFactory.getLogger(getClass());
+
     @Autowired
     JdbcClient jdbcClient;
 
     @Autowired
-    PartnerTicketImport partnerTicketImport;
+    PartnerTicketImportService partnerTicketImportService;
 
     ServerStatus serverStatus;
 
@@ -64,8 +71,8 @@ abstract class PartnerImportTest {
     }
 
     /**
-     * Runs the import, prints what the server counted during it, and returns the numbers. The line
-     * is printed even when the test passes: compare it with your prediction, and with the other steps.
+     * Runs the import, logs what the server counted during it, and returns the numbers. The line
+     * is logged even when the test passes: compare it with your prediction, and with the other steps.
      */
     Measurement measure(String label, Runnable importRun) {
         final long insertsBefore = serverStatus.read("Com_insert");
@@ -80,14 +87,14 @@ abstract class PartnerImportTest {
                 serverStatus.read("Binlog_cache_use") - transactionsBefore,
                 serverStatus.read("Innodb_os_log_fsyncs") - logFlushesBefore,
                 (System.nanoTime() - start) / 1_000_000);
-        System.out.printf("""
-                %s
-                  INSERT statements  %,8d
-                  transactions       %,8d
-                  redo log flushes   %,8d
-                  time               %,8d ms
-                %n""", label, measurement.inserts(), measurement.transactions(), measurement.logFlushes(),
-                measurement.millis());
+        log.info("""
+                {}
+                  INSERT statements  {}
+                  transactions       {}
+                  redo log flushes   {}
+                  time               {} ms""", label,
+                String.format("%,8d", measurement.inserts()), String.format("%,8d", measurement.transactions()),
+                String.format("%,8d", measurement.logFlushes()), String.format("%,8d", measurement.millis()));
         return measurement;
     }
 
