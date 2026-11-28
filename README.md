@@ -28,6 +28,8 @@ steps with given tests.
    ticket file takes an hour to import.
 2. [Composite and covering indexes](02-composite-and-covering-indexes/README.md): "My tickets"
    takes seconds to open for the players who play the most.
+3. [Isolation levels](03-isolation-levels/README.md): after draw day, a safeguarding report that
+   counted money nobody held, a prize pool paid out twice, and a withdrawal paid out twice.
 
 Planned scenarios, in build order: [ROADMAP.md](ROADMAP.md).
 
